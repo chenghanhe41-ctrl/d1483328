@@ -1,0 +1,383 @@
+:root {
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --board-line: rgba(255, 255, 255, 0.15);
+    
+    /* 遊戲設定屬性 */
+    --cell-size: 34px;
+    --piece-size: 28px;
+    --board-padding: 20px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg-gradient);
+    overflow: hidden;
+}
+
+/* 增添時尚感的動態背景光球 */
+.app-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+}
+.app-background::before, .app-background::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.5;
+    animation: float 20s infinite ease-in-out alternate;
+}
+.app-background::before {
+    width: 600px;
+    height: 600px;
+    top: -200px;
+    left: -200px;
+    background: radial-gradient(circle, #3b82f644, transparent 70%);
+}
+.app-background::after {
+    width: 500px;
+    height: 500px;
+    bottom: -100px;
+    right: -100px;
+    background: radial-gradient(circle, #8b5cf644, transparent 70%);
+    animation-delay: -10s;
+}
+@keyframes float {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+.container {
+    max-width: 1000px;
+    width: 100%;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+header {
+    text-align: center;
+    animation: slideDown 0.6s ease-out;
+}
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.title {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(to right, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+.subtitle {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    -webkit-text-fill-color: var(--text-muted);
+    background: none;
+    opacity: 0.7;
+}
+
+.description {
+    color: var(--text-muted);
+    font-size: 1rem;
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.5;
+}
+
+.game-area {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3rem;
+    animation: fadeIn 0.8s ease-out 0.2s both;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 左側狀態面板 Glassmorphism 效果 */
+.status-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 24px;
+    padding: 2rem;
+    min-width: 250px;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.turn-indicator {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.turn-indicator .label {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+.player-badge {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+}
+
+.badge-piece {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+}
+.badge-piece.black {
+    background: radial-gradient(circle at 30% 30%, #4b5563, #000000);
+}
+.badge-piece.white {
+    background: radial-gradient(circle at 30% 30%, #ffffff, #d1d5db);
+}
+.player-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    transition: color 0.3s ease;
+    color: #f8fafc;
+}
+
+/* 遊戲結束提示區塊 */
+.game-over-panel {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    padding: 1rem;
+    border-radius: 12px;
+    text-align: center;
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes popIn {
+    0% { transform: scale(0.9); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.winner-text {
+    color: #10b981;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.hidden { display: none !important; }
+
+/* 重新開始按鈕樣式 */
+.btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 1rem;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+.btn-primary:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* 棋盤 Glassmorphism 容器 */
+.board-container {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 24px;
+    padding: var(--board-padding);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 棋盤主體設定 */
+.board {
+    display: grid;
+    grid-template-columns: repeat(15, var(--cell-size));
+    grid-template-rows: repeat(15, var(--cell-size));
+}
+
+.cell {
+    width: var(--cell-size);
+    height: var(--cell-size);
+    position: relative;
+    cursor: crosshair;
+}
+
+/* 棋盤格線 */
+.cell::before, .cell::after {
+    content: '';
+    position: absolute;
+    background-color: var(--board-line);
+    z-index: 1;
+}
+
+/* 橫線 */
+.cell::before {
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    transform: translateY(-50%);
+}
+
+/* 直線 */
+.cell::after {
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    transform: translateX(-50%);
+}
+
+/* 處理棋盤邊界格線不超出 */
+.cell:nth-child(15n + 1)::before { left: 50%; right: 0; }
+.cell:nth-child(15n)::before { left: 0; right: 50%; }
+.cell:nth-child(-n + 15)::after { top: 50%; bottom: 0; }
+.cell:nth-last-child(-n + 15)::after { top: 0; bottom: 50%; }
+
+/* 棋子實體與動畫 */
+.piece {
+    width: var(--piece-size);
+    height: var(--piece-size);
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    z-index: 10;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    animation: placePiece 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    pointer-events: none; /* 防止干擾點擊判定 */
+}
+
+@keyframes placePiece {
+    to { transform: translate(-50%, -50%) scale(1); }
+}
+
+.piece.black {
+    background: radial-gradient(circle at 30% 30%, #4b5563, #000000);
+}
+
+.piece.white {
+    background: radial-gradient(circle at 30% 30%, #ffffff, #d1d5db);
+}
+
+/* 勝利棋子高光發散效果 */
+.piece.win-highlight {
+    box-shadow: 0 0 15px 5px rgba(16, 185, 129, 0.6);
+    animation: winPulse 1.5s infinite alternate;
+}
+@keyframes winPulse {
+    from { box-shadow: 0 0 10px 2px rgba(16, 185, 129, 0.4); }
+    to { box-shadow: 0 0 20px 8px rgba(16, 185, 129, 0.8); }
+}
+
+/* 游標懸停預覽棋子 */
+.ghost-piece {
+    width: var(--piece-size);
+    height: var(--piece-size);
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    z-index: 5;
+    transition: opacity 0.2s ease, background 0.2s ease;
+    pointer-events: none;
+}
+
+/* 手機版與響應式 RWD 調整 */
+@media (max-width: 768px) {
+    .game-area {
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+    }
+    .status-panel {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        flex-wrap: wrap;
+    }
+    .status-panel .turn-indicator {
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        justify-content: space-between;
+    }
+    .board-container {
+        padding: 10px;
+    }
+    :root {
+        --cell-size: 24px;
+        --piece-size: 20px;
+    }
+}
+@media (max-width: 400px) {
+    :root {
+        --cell-size: 20px;
+        --piece-size: 16px;
+    }
+}

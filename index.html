@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋 | Premium Gomoku</title>
+    <!-- 使用 Google Fonts 來增加現代感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-background"></div>
+    <div class="container">
+        <header>
+            <h1 class="title">五子棋<span class="subtitle">GOMOKU</span></h1>
+            <p class="description">玩法說明：黑白雙方輪流落子，先在橫、豎、斜方向連成 5 子者獲勝。</p>
+        </header>
+
+        <main class="game-area">
+            <div class="status-panel">
+                <div class="turn-indicator" id="turn-indicator">
+                    <span class="label">當前輪到</span>
+                    <div class="player-badge" id="player-badge">
+                        <div class="badge-piece black" id="badge-piece"></div>
+                        <span id="current-player" class="player-name">黑子</span>
+                    </div>
+                </div>
+                
+                <!-- 遊戲結束狀態，預設隱藏 -->
+                <div class="game-over-panel hidden" id="game-over-panel">
+                    <h2 class="winner-text" id="winner-text">🎉 黑子 獲勝！</h2>
+                </div>
+
+                <button id="restart-btn" class="btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    重新開始遊戲
+                </button>
+            </div>
+
+            <div class="board-container">
+                <div id="board" class="board"></div>
+            </div>
+        </main>
+    </div>
+    <!-- 引入遊戲邏輯 -->
+    <script src="script.js"></script>
+</body>
+</html>
